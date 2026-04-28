@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Dự án</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #ccc; padding: 10px; text-align: left; }
+        th a { color: blue; text-decoration: none; }
+        .btn { padding: 6px 12px; text-decoration: none; border-radius: 4px; color: white; background: #007bff; }
+        .btn-danger { background: #dc3545; }
+        .alert-empty { color: #856404; background-color: #fff3cd; padding: 10px; margin-top: 15px; border: 1px solid #ffeeba;}
+    </style>
+</head>
+<body>
+
+<h2>Danh sách Dự án IT</h2>
+
+<form th:action="@{/projects}" method="get" style="margin-bottom: 15px;">
+    <input type="text" name="keyword" th:value="${keyword}" placeholder="Nhập tên dự án hoặc khách hàng...">
+    <button type="submit">Tìm kiếm</button>
+    <a th:href="@{/projects/create}" class="btn" style="float: right;">+ Thêm mới dự án</a>
+</form>
+
+<div th:if="${#lists.isEmpty(projects)}" class="alert-empty">
+    Chưa có dự án nào được tạo.
+</div>
+
+<table th:unless="${#lists.isEmpty(projects)}">
+    <thead>
+    <tr>
+        <th>STT</th>
+        <th><a th:href="@{/projects(keyword=${keyword}, sortField='projectName', sortDir=${sortField == 'projectName' ? reverseSortDir : 'asc'})}">Tên dự án</a></th>
+        <th>Khách hàng</th>
+        <th><a th:href="@{/projects(keyword=${keyword}, sortField='startDate', sortDir=${sortField == 'startDate' ? reverseSortDir : 'asc'})}">Ngày bắt đầu</a></th>
+        <th>Ngày kết thúc</th>
+        <th><a th:href="@{/projects(keyword=${keyword}, sortField='budget', sortDir=${sortField == 'budget' ? reverseSortDir : 'asc'})}">Ngân sách (VNĐ)</a></th>
+        <th>Trạng thái</th>
+        <th>Thao tác</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="p, stat : ${projects}">
+        <td th:text="${stat.count}"></td>
+        <td th:text="${p.projectName}"></td>
+        <td th:text="${p.client}"></td>
+        <td th:text="${p.startDate}"></td>
+        <td th:text="${p.endDate}"></td>
+        <td th:text="${#numbers.formatDecimal(p.budget, 0, 'COMMA', 0, 'POINT')}"></td>
+        <td th:text="${p.status}"></td>
+        <td>
+            <a th:href="@{/projects/edit/{id}(id=${p.id})}" class="btn">Sửa</a>
+            <a th:href="@{/projects/delete/{id}(id=${p.id})}" class="btn btn-danger" onclick="return confirm('Bạn có chắc chắn muốn xóa dự án này?');">Xóa</a>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+</body>
+</html>
